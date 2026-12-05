@@ -3,17 +3,31 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09080e" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <meta name="theme-color" content="#090710" />
+
     <meta
       name="description"
-      content="VEXORA AI — перетворюй довгі відео на захопливі короткі кліпи за допомогою штучного інтелекту."
+      content="VEXORA AI — інтелектуальна відеостудія для створення коротких кліпів із довгих відео."
     />
+
     <meta name="color-scheme" content="dark" />
 
-    <title>VEXORA AI — Intelligent Video Clipping</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="VEXORA AI — Video Intelligence" />
+    <meta
+      property="og:description"
+      content="Перетворюй довгі відео на короткі кліпи."
+    />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>VEXORA AI — Video Intelligence</title>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,53 +37,34 @@
       rel="stylesheet"
     />
 
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: "DM Sans", sans-serif;
-        background: #09080e;
-        color: #f8f7fc;
-      }
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-      * {
-        box-sizing: border-box;
-      }
-
-      html {
-        min-width: 320px;
-        scroll-behavior: smooth;
-      }
-
-      body {
-        margin: 0;
-        min-width: 320px;
-        min-height: 100vh;
-        background:
-          radial-gradient(ellipse at 50% -15%, rgba(123, 68, 255, .17), transparent 45%),
-          #09080e;
-      }
-
-      #root {
-        min-height: 100vh;
-      }
-
-      ::selection {
-        background: #8655ff;
-        color: white;
-      }
-
-      button,
-      input {
-        font: inherit;
-      }
-    </style>
+    <meta name="application-name" content="VEXORA AI" />
   </head>
 
   <body>
     <div id="root">
-      <noscript>
-        Для роботи VEXORA AI необхідно увімкнути JavaScript.
-      </noscript>
+      <div
+        style="
+          min-height: 100vh;
+          display: grid;
+          place-items: center;
+          background: #090710;
+          color: #c9b8ff;
+          font-family: sans-serif;
+        "
+      >
+        <div style="text-align: center">
+          <div style="font-size: 28px; font-weight: 800">
+            VEXORA AI
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: #9388aa">
+            Initializing workspace...
+          </div>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.jsx"></script>
