@@ -1,406 +1,381 @@
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Sparkles, Video, Scissors, LayoutDashboard, FolderOpen,
-  Settings, Shield, Upload, Link2, Play, Pause, Download,
-  Clock, Languages, Menu, X, ChevronDown, ChevronRight,
-  Check, CheckCircle2, AlertCircle, Zap, Crown, Film,
-  Subtitles, Music2, Crop, Monitor, Smartphone, Search,
-  Trash2, Plus, SlidersHorizontal, WandSparkles, History,
-  Activity, Users, HardDrive, Cpu, Lock, Eye, EyeOff,
-  ArrowUpRight, MoreHorizontal, FileVideo, RefreshCw,
-  CircleHelp, ExternalLink, Sparkle, Image, Volume2,
-  CircleCheck, LoaderCircle
+  Activity, AlertCircle, ArrowDownToLine, ArrowLeft, ArrowRight,
+  AudioLines, Bell, Check, CheckCircle2, ChevronDown, ChevronRight,
+  CircleHelp, Clapperboard, Clock3, Cloud, Code2, Command,
+  Crown, Download, Film, FileVideo, Folder, FolderOpen, Globe2,
+  HardDrive, History, Home, Languages, LayoutDashboard, Link2,
+  ListVideo, Lock, LogOut, Menu, Monitor, Moon, MoreHorizontal,
+  Play, Plus, Scissors, Search, Settings, ShieldCheck, SlidersHorizontal,
+  Sparkles, Subtitles, Trash2, Upload, Video, WandSparkles, X,
+  Zap
 } from "lucide-react";
 
+const STORAGE_KEY = "vexora_projects_v2";
+const SETTINGS_KEY = "vexora_settings_v2";
+
 const translations = {
-  uk: {
-    dashboard: "Головна",
+  UA: {
+    home: "Головна",
     create: "Створити кліпи",
     projects: "Мої проєкти",
     history: "Історія",
     settings: "Налаштування",
     admin: "Адмінпанель",
-    workspace: "РОБОЧИЙ ПРОСТІР",
-    intelligence: "ШТУЧНИЙ ІНТЕЛЕКТ",
-    greeting: "Перетворюй довгі відео",
-    greetingAccent: "на короткі хіти.",
-    description: "Завантаж відео. VEXORA AI допоможе знайти найцікавіші моменти та підготувати кліпи для соціальних мереж.",
+    welcome: "Твоя відеостудія нового покоління",
+    headline: "Довгі відео. Короткі хіти.",
+    description: "Підготуй відео до створення кліпів. VEXORA AI стане твоїм робочим простором для Shorts, Reels і TikTok.",
     start: "Створити кліпи",
-    recent: "Останні проєкти",
-    viewAll: "Усі проєкти",
-    noProjects: "Тут поки порожньо",
-    noProjectsDesc: "Твої проєкти з'являться тут після створення.",
-    uploadTitle: "Додай своє відео",
-    uploadDesc: "Перетягни файл сюди або натисни для вибору",
-    browse: "Вибрати файл",
-    supported: "MP4, MOV, WEBM та інші підтримувані формати",
-    or: "АБО",
-    pasteLink: "Встав посилання на відео",
-    linkPlaceholder: "https://youtube.com/...",
-    analyze: "Налаштування кліпів",
-    clipLength: "Довжина одного кліпу",
-    clipCount: "Кількість кліпів",
-    seconds: "секунд",
-    clips: "кліпів",
-    format: "Формат відео",
-    quality: "Якість відео",
-    subtitles: "Субтитри",
-    subtitlesDesc: "Автоматичне розпізнавання мовлення",
-    subtitleStyle: "Стиль субтитрів",
-    music: "Фонова музика",
-    musicDesc: "Тиха музика під голос",
-    effects: "Відеоефекти",
-    zoom: "Плавне наближення",
-    transitions: "Плавні переходи",
-    faceTracking: "Стеження за обличчям",
-    language: "Мова інтерфейсу",
-    processing: "AI-аналіз",
-    findMoments: "Знайти найкращі моменти",
-    processingDesc: "ШІ має проаналізувати зміст, емоції, реакції та завершеність думок.",
-    createButton: "Почати створення кліпів",
-    preview: "Попередній перегляд",
-    download: "Завантажити",
-    downloadAll: "Завантажити всі",
-    edit: "Редагувати",
-    delete: "Видалити",
-    cancel: "Скасувати",
-    save: "Зберегти",
-    home: "На головну",
-    projectsTitle: "Мої проєкти",
-    settingsTitle: "Налаштування",
-    adminTitle: "Адміністративна панель",
-    adminLogin: "Вхід адміністратора",
-    password: "Пароль",
-    login: "Увійти",
-    logout: "Вийти",
-    protected: "Захищений розділ",
-    protectedDesc: "Доступ дозволений лише адміністратору.",
-    totalProjects: "Усього проєктів",
+    total: "Усього проєктів",
     completed: "Завершено",
     storage: "Сховище",
     system: "Система",
-    comingSoon: "Буде підключено",
-    notConnected: "Ще не підключено",
-    localMode: "Локальний режим",
-    uploadError: "Не вдалося відкрити цей файл.",
-    invalidLink: "Перевір правильність посилання.",
-    selectSource: "Спочатку додай відео або посилання.",
-    backendNeeded: "Сервер обробки ще не підключено. Налаштування збережені, але AI-аналіз поки недоступний.",
-    projectReady: "Проєкт додано до списку.",
-    removeConfirm: "Видалити цей проєкт?",
-    noFile: "Файл не вибрано",
-    original: "Оригінальне відео",
-    duration: "Тривалість",
-    source: "Джерело",
-    automatic: "Автоматично",
-    bestMoments: "Найкращі моменти",
+    ready: "Готова",
+    recent: "Останні проєкти",
+    seeAll: "Усі проєкти",
+    noProjects: "Тут поки порожньо",
+    noProjectsDesc: "Створи перший проєкт, щоб він з'явився тут.",
+    newProject: "Новий проєкт",
+    source: "Джерело відео",
+    upload: "Завантажити відео",
+    drag: "Перетягни файл сюди або натисни для вибору",
+    formats: "MP4, MOV, WEBM та інші підтримувані браузером формати",
+    or: "або",
+    url: "Посилання на відео",
+    urlPlaceholder: "Встав посилання на відео...",
+    settingsTitle: "Параметри кліпів",
+    duration: "Тривалість кліпу",
+    count: "Кількість кліпів",
+    aspect: "Формат відео",
+    quality: "Якість",
+    subtitles: "Субтитри",
+    subtitleStyle: "Стиль субтитрів",
+    music: "Фонова музика",
+    face: "Відстеження обличчя",
+    transitions: "Переходи",
+    smart: "Розумний вибір моментів",
+    preview: "Попередній перегляд",
+    save: "Зберегти проєкт",
+    process: "Почати AI-обробку",
+    processingUnavailable: "AI-обробка ще не підключена",
+    processingInfo: "Інтерфейс готовий. Для справжньої нарізки потрібно підключити сервіс обробки відео.",
+    selected: "Вибраний файл",
+    remove: "Видалити",
+    search: "Пошук проєктів...",
+    language: "Мова інтерфейсу",
+    appearance: "Оформлення",
+    dark: "Темна тема",
+    local: "Локальне сховище",
+    privacy: "Конфіденційність",
     about: "Про VEXORA AI",
     version: "Версія",
-    privacy: "Конфіденційність",
-    help: "Допомога",
-    choose: "Обрати",
-    custom: "Власні налаштування",
+    adminInfo: "Адмінпанель буде доступна після налаштування серверної авторизації.",
+    backend: "Сервер",
+    connected: "Підключений",
+    notConnected: "AI не підключено",
+    deleteConfirm: "Видалити цей проєкт?",
+    saved: "Проєкт збережено",
+    deleted: "Проєкт видалено",
+    noFile: "Спочатку вибери відеофайл",
+    invalidUrl: "Введи коректне посилання",
+    projectName: "Назва проєкту",
+    cancel: "Скасувати",
+    close: "Закрити",
     all: "Усі",
-    search: "Пошук проєктів...",
-    emptyHistory: "Історія поки порожня",
-    audio: "Аудіо",
-    video: "Відео",
-    general: "Загальні",
-    account: "Акаунт",
-    noAccount: "Робота без реєстрації",
-    qualityDesc: "Вища якість потребує більше ресурсів.",
-    maxSize: "Розмір файлу залежить від доступних можливостей.",
-    working: "Інтерфейс готовий. Очікується підключення сервера."
+    clips: "Кліпи",
+    original: "Оригінал",
+    portrait: "Вертикальний",
+    landscape: "Горизонтальний",
+    square: "Квадратний",
+    auto: "Автоматично",
+    enabled: "Увімкнено",
+    disabled: "Вимкнено",
+    subtitleNone: "Без субтитрів",
+    subtitleModern: "Modern",
+    subtitleMinimal: "Minimal",
+    subtitleBold: "Bold",
+    footer: "Створено для нового покоління відеоконтенту"
   },
-
-  en: {
-    dashboard: "Dashboard",
+  EN: {
+    home: "Home",
     create: "Create clips",
     projects: "My projects",
     history: "History",
     settings: "Settings",
     admin: "Admin panel",
-    workspace: "WORKSPACE",
-    intelligence: "ARTIFICIAL INTELLIGENCE",
-    greeting: "Turn long videos",
-    greetingAccent: "into short hits.",
-    description: "Upload a video. VEXORA AI will help find interesting moments and prepare clips for social media.",
+    welcome: "Your next-generation video studio",
+    headline: "Long videos. Short hits.",
+    description: "Prepare your video for clipping. VEXORA AI is your workspace for Shorts, Reels and TikTok.",
     start: "Create clips",
-    recent: "Recent projects",
-    viewAll: "View all",
-    noProjects: "Nothing here yet",
-    noProjectsDesc: "Your projects will appear here.",
-    uploadTitle: "Add your video",
-    uploadDesc: "Drag a file here or click to browse",
-    browse: "Choose file",
-    supported: "MP4, MOV, WEBM and other supported formats",
-    or: "OR",
-    pasteLink: "Paste video link",
-    linkPlaceholder: "https://youtube.com/...",
-    analyze: "Clip settings",
-    clipLength: "Clip duration",
-    clipCount: "Number of clips",
-    seconds: "seconds",
-    clips: "clips",
-    format: "Video format",
-    quality: "Video quality",
-    subtitles: "Subtitles",
-    subtitlesDesc: "Automatic speech recognition",
-    subtitleStyle: "Subtitle style",
-    music: "Background music",
-    musicDesc: "Quiet music under speech",
-    effects: "Video effects",
-    zoom: "Smooth zoom",
-    transitions: "Smooth transitions",
-    faceTracking: "Face tracking",
-    language: "Interface language",
-    processing: "AI analysis",
-    findMoments: "Find the best moments",
-    processingDesc: "AI should analyze content, emotions, reactions and complete sentences.",
-    createButton: "Start creating clips",
-    preview: "Preview",
-    download: "Download",
-    downloadAll: "Download all",
-    edit: "Edit",
-    delete: "Delete",
-    cancel: "Cancel",
-    save: "Save",
-    home: "Home",
-    projectsTitle: "My projects",
-    settingsTitle: "Settings",
-    adminTitle: "Admin panel",
-    adminLogin: "Administrator login",
-    password: "Password",
-    login: "Log in",
-    logout: "Log out",
-    protected: "Protected section",
-    protectedDesc: "Only the administrator is allowed access.",
-    totalProjects: "Total projects",
+    total: "Total projects",
     completed: "Completed",
     storage: "Storage",
     system: "System",
-    comingSoon: "Coming soon",
-    notConnected: "Not connected yet",
-    localMode: "Local mode",
-    uploadError: "Unable to open this file.",
-    invalidLink: "Check the link.",
-    selectSource: "Add a video or link first.",
-    backendNeeded: "The processing server is not connected yet. Settings are saved, but AI analysis is unavailable.",
-    projectReady: "Project added to the list.",
-    removeConfirm: "Delete this project?",
-    noFile: "No file selected",
-    original: "Original video",
-    duration: "Duration",
-    source: "Source",
-    automatic: "Automatic",
-    bestMoments: "Best moments",
+    ready: "Ready",
+    recent: "Recent projects",
+    seeAll: "All projects",
+    noProjects: "Nothing here yet",
+    noProjectsDesc: "Create your first project to see it here.",
+    newProject: "New project",
+    source: "Video source",
+    upload: "Upload video",
+    drag: "Drop a file here or tap to browse",
+    formats: "MP4, MOV, WEBM and other browser-supported formats",
+    or: "or",
+    url: "Video URL",
+    urlPlaceholder: "Paste a video URL...",
+    settingsTitle: "Clip settings",
+    duration: "Clip duration",
+    count: "Number of clips",
+    aspect: "Video format",
+    quality: "Quality",
+    subtitles: "Subtitles",
+    subtitleStyle: "Subtitle style",
+    music: "Background music",
+    face: "Face tracking",
+    transitions: "Transitions",
+    smart: "Smart moment selection",
+    preview: "Preview",
+    save: "Save project",
+    process: "Start AI processing",
+    processingUnavailable: "AI processing is not connected yet",
+    processingInfo: "The interface is ready. Real clipping requires a video processing service.",
+    selected: "Selected file",
+    remove: "Remove",
+    search: "Search projects...",
+    language: "Interface language",
+    appearance: "Appearance",
+    dark: "Dark theme",
+    local: "Local storage",
+    privacy: "Privacy",
     about: "About VEXORA AI",
     version: "Version",
-    privacy: "Privacy",
-    help: "Help",
-    choose: "Choose",
-    custom: "Custom settings",
+    adminInfo: "The admin panel will be available after server-side authentication is configured.",
+    backend: "Server",
+    connected: "Connected",
+    notConnected: "AI not connected",
+    deleteConfirm: "Delete this project?",
+    saved: "Project saved",
+    deleted: "Project deleted",
+    noFile: "Select a video file first",
+    invalidUrl: "Enter a valid URL",
+    projectName: "Project name",
+    cancel: "Cancel",
+    close: "Close",
     all: "All",
-    search: "Search projects...",
-    emptyHistory: "History is empty",
-    audio: "Audio",
-    video: "Video",
-    general: "General",
-    account: "Account",
-    noAccount: "No registration required",
-    qualityDesc: "Higher quality requires more resources.",
-    maxSize: "File size depends on available resources.",
-    working: "Interface ready. Waiting for processing server."
+    clips: "Clips",
+    original: "Original",
+    portrait: "Portrait",
+    landscape: "Landscape",
+    square: "Square",
+    auto: "Automatic",
+    enabled: "Enabled",
+    disabled: "Disabled",
+    subtitleNone: "No subtitles",
+    subtitleModern: "Modern",
+    subtitleMinimal: "Minimal",
+    subtitleBold: "Bold",
+    footer: "Built for the next generation of video content"
   },
-
-  ru: {
-    dashboard: "Главная",
+  RU: {
+    home: "Главная",
     create: "Создать клипы",
     projects: "Мои проекты",
     history: "История",
     settings: "Настройки",
     admin: "Админпанель",
-    workspace: "РАБОЧЕЕ ПРОСТРАНСТВО",
-    intelligence: "ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ",
-    greeting: "Превращай длинные видео",
-    greetingAccent: "в короткие хиты.",
-    description: "Загрузи видео. VEXORA AI поможет найти интересные моменты и подготовить клипы для социальных сетей.",
+    welcome: "Твоя видеостудия нового поколения",
+    headline: "Длинные видео. Короткие хиты.",
+    description: "Подготовь видео для нарезки. VEXORA AI станет твоим рабочим пространством для Shorts, Reels и TikTok.",
     start: "Создать клипы",
-    recent: "Последние проекты",
-    viewAll: "Все проекты",
-    noProjects: "Пока ничего нет",
-    noProjectsDesc: "Твои проекты появятся здесь.",
-    uploadTitle: "Добавь своё видео",
-    uploadDesc: "Перетащи файл сюда или нажми для выбора",
-    browse: "Выбрать файл",
-    supported: "MP4, MOV, WEBM и другие форматы",
-    or: "ИЛИ",
-    pasteLink: "Вставь ссылку на видео",
-    linkPlaceholder: "https://youtube.com/...",
-    analyze: "Настройки клипов",
-    clipLength: "Длительность клипа",
-    clipCount: "Количество клипов",
-    seconds: "секунд",
-    clips: "клипов",
-    format: "Формат видео",
-    quality: "Качество видео",
-    subtitles: "Субтитры",
-    subtitlesDesc: "Автоматическое распознавание речи",
-    subtitleStyle: "Стиль субтитров",
-    music: "Фоновая музыка",
-    musicDesc: "Тихая музыка под голос",
-    effects: "Видеоэффекты",
-    zoom: "Плавное приближение",
-    transitions: "Плавные переходы",
-    faceTracking: "Отслеживание лица",
-    language: "Язык интерфейса",
-    processing: "AI-анализ",
-    findMoments: "Найти лучшие моменты",
-    processingDesc: "ИИ должен анализировать содержание, эмоции, реакции и завершённость предложений.",
-    createButton: "Начать создание клипов",
-    preview: "Предпросмотр",
-    download: "Скачать",
-    downloadAll: "Скачать все",
-    edit: "Изменить",
-    delete: "Удалить",
-    cancel: "Отмена",
-    save: "Сохранить",
-    home: "На главную",
-    projectsTitle: "Мои проекты",
-    settingsTitle: "Настройки",
-    adminTitle: "Административная панель",
-    adminLogin: "Вход администратора",
-    password: "Пароль",
-    login: "Войти",
-    logout: "Выйти",
-    protected: "Защищённый раздел",
-    protectedDesc: "Доступ разрешён только администратору.",
-    totalProjects: "Всего проектов",
+    total: "Всего проектов",
     completed: "Завершено",
     storage: "Хранилище",
     system: "Система",
-    comingSoon: "Скоро",
-    notConnected: "Пока не подключено",
-    localMode: "Локальный режим",
-    uploadError: "Не удалось открыть этот файл.",
-    invalidLink: "Проверь правильность ссылки.",
-    selectSource: "Сначала добавь видео или ссылку.",
-    backendNeeded: "Сервер обработки ещё не подключён. Настройки сохранены, но AI-анализ пока недоступен.",
-    projectReady: "Проект добавлен в список.",
-    removeConfirm: "Удалить этот проект?",
-    noFile: "Файл не выбран",
-    original: "Оригинальное видео",
-    duration: "Длительность",
-    source: "Источник",
-    automatic: "Автоматически",
-    bestMoments: "Лучшие моменты",
+    ready: "Готова",
+    recent: "Последние проекты",
+    seeAll: "Все проекты",
+    noProjects: "Пока здесь пусто",
+    noProjectsDesc: "Создай первый проект, чтобы он появился здесь.",
+    newProject: "Новый проект",
+    source: "Источник видео",
+    upload: "Загрузить видео",
+    drag: "Перетащи файл сюда или нажми для выбора",
+    formats: "MP4, MOV, WEBM и другие форматы браузера",
+    or: "или",
+    url: "Ссылка на видео",
+    urlPlaceholder: "Вставь ссылку на видео...",
+    settingsTitle: "Параметры клипов",
+    duration: "Длительность клипа",
+    count: "Количество клипов",
+    aspect: "Формат видео",
+    quality: "Качество",
+    subtitles: "Субтитры",
+    subtitleStyle: "Стиль субтитров",
+    music: "Фоновая музыка",
+    face: "Отслеживание лица",
+    transitions: "Переходы",
+    smart: "Умный выбор моментов",
+    preview: "Предпросмотр",
+    save: "Сохранить проект",
+    process: "Начать AI-обработку",
+    processingUnavailable: "AI-обработка пока не подключена",
+    processingInfo: "Интерфейс готов. Для настоящей нарезки нужен сервис обработки видео.",
+    selected: "Выбранный файл",
+    remove: "Удалить",
+    search: "Поиск проектов...",
+    language: "Язык интерфейса",
+    appearance: "Оформление",
+    dark: "Тёмная тема",
+    local: "Локальное хранилище",
+    privacy: "Конфиденциальность",
     about: "О VEXORA AI",
     version: "Версия",
-    privacy: "Конфиденциальность",
-    help: "Помощь",
-    choose: "Выбрать",
-    custom: "Свои настройки",
+    adminInfo: "Админпанель будет доступна после настройки серверной авторизации.",
+    backend: "Сервер",
+    connected: "Подключён",
+    notConnected: "AI не подключён",
+    deleteConfirm: "Удалить этот проект?",
+    saved: "Проект сохранён",
+    deleted: "Проект удалён",
+    noFile: "Сначала выбери видеофайл",
+    invalidUrl: "Введи корректную ссылку",
+    projectName: "Название проекта",
+    cancel: "Отмена",
+    close: "Закрыть",
     all: "Все",
-    search: "Поиск проектов...",
-    emptyHistory: "История пока пуста",
-    audio: "Аудио",
-    video: "Видео",
-    general: "Общие",
-    account: "Аккаунт",
-    noAccount: "Без регистрации",
-    qualityDesc: "Высокое качество требует больше ресурсов.",
-    maxSize: "Размер файла зависит от доступных ресурсов.",
-    working: "Интерфейс готов. Ожидается подключение сервера."
+    clips: "Клипы",
+    original: "Оригинал",
+    portrait: "Вертикальный",
+    landscape: "Горизонтальный",
+    square: "Квадратный",
+    auto: "Автоматически",
+    enabled: "Включено",
+    disabled: "Выключено",
+    subtitleNone: "Без субтитров",
+    subtitleModern: "Modern",
+    subtitleMinimal: "Minimal",
+    subtitleBold: "Bold",
+    footer: "Создано для нового поколения видеоконтента"
   }
 };
 
-const navItems = [
-  { id: "dashboard", icon: LayoutDashboard, key: "dashboard" },
-  { id: "create", icon: Scissors, key: "create" },
-  { id: "projects", icon: FolderOpen, key: "projects" },
-  { id: "history", icon: History, key: "history" },
-  { id: "settings", icon: Settings, key: "settings" }
+const navigation = [
+  { id: "home", icon: Home },
+  { id: "create", icon: WandSparkles },
+  { id: "projects", icon: FolderOpen },
+  { id: "history", icon: History },
+  { id: "settings", icon: Settings },
+  { id: "admin", icon: ShieldCheck }
 ];
+
+const defaultSettings = {
+  duration: 45,
+  count: 5,
+  aspect: "9:16",
+  quality: "1080p",
+  subtitles: true,
+  subtitleStyle: "Modern",
+  music: false,
+  faceTracking: true,
+  transitions: true,
+  smartMoments: true
+};
+
+function readStorage(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function makeId() {
+  return globalThis.crypto?.randomUUID?.() ||
+    `vx-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function formatDate(value) {
+  try {
+    return new Intl.DateTimeFormat("uk-UA", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    }).format(new Date(value));
+  } catch {
+    return "";
+  }
+}
+
+function IconBox({ icon: Icon, color = "violet" }) {
+  return (
+    <div className={`icon-box ${color}`}>
+      <Icon size={20} strokeWidth={1.8} />
+    </div>
+  );
+}
+
+function SectionTitle({ eyebrow, title, description, action }) {
+  return (
+    <div className="page-header">
+      <div>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h1 className="page-title">{title}</h1>
+        {description && <p>{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
 
 function Toggle({ checked, onChange }) {
   return (
     <button
       type="button"
+      className={`switch ${checked ? "active" : ""}`}
       role="switch"
       aria-checked={checked}
-      className={`toggle ${checked ? "active" : ""}`}
       onClick={() => onChange(!checked)}
-    >
-      <span />
-    </button>
-  );
-}
-
-function SectionTitle({ icon: Icon, title, description }) {
-  return (
-    <div className="section-title">
-      <div className="section-icon"><Icon size={19} /></div>
-      <div>
-        <h3>{title}</h3>
-        {description && <p>{description}</p>}
-      </div>
-    </div>
+    />
   );
 }
 
 function App() {
-  const [language, setLanguage] = useState("uk");
-  const [page, setPage] = useState("dashboard");
-  const [mobileMenu, setMobileMenu] = useState(false);
-
+  const [page, setPage] = useState("home");
+  const [language, setLanguage] = useState(
+    () => readStorage(SETTINGS_KEY, {}).language || "UA"
+  );
+  const [projects, setProjects] = useState(
+    () => readStorage(STORAGE_KEY, [])
+  );
+  const [settings, setSettings] = useState(
+    () => ({ ...defaultSettings, ...readStorage(SETTINGS_KEY, {}) })
+  );
   const [file, setFile] = useState(null);
   const [fileUrl, setFileUrl] = useState("");
-  const [videoLink, setVideoLink] = useState("");
-  const [dragging, setDragging] = useState(false);
-
-  const [clipLength, setClipLength] = useState(60);
-  const [clipCount, setClipCount] = useState(5);
-  const [customLength, setCustomLength] = useState(60);
-  const [customCount, setCustomCount] = useState(5);
-
-  const [format, setFormat] = useState("9:16");
-  const [quality, setQuality] = useState("1080p");
-  const [subtitleStyle, setSubtitleStyle] = useState("highlight");
-  const [subtitles, setSubtitles] = useState(true);
-  const [music, setMusic] = useState(false);
-  const [zoom, setZoom] = useState(true);
-  const [transitions, setTransitions] = useState(true);
-  const [faceTracking, setFaceTracking] = useState(true);
-  const [effects, setEffects] = useState(true);
-  const [aiAnalysis, setAiAnalysis] = useState(true);
-
-  const [projects, setProjects] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("vexora-projects") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  const [notice, setNotice] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [projectName, setProjectName] = useState("");
   const [search, setSearch] = useState("");
-  const [adminPassword, setAdminPassword] = useState("");
-  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [toast, setToast] = useState("");
+  const [modal, setModal] = useState(null);
+  const [dragging, setDragging] = useState(false);
   const fileInput = useRef(null);
-  const t = translations[language];
+
+  const t = translations[language] || translations.UA;
 
   useEffect(() => {
-    localStorage.setItem("vexora-projects", JSON.stringify(projects));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
   }, [projects]);
 
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 4500);
-    return () => clearTimeout(timer);
-  }, [notice]);
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ ...settings, language })
+    );
+  }, [settings, language]);
 
   useEffect(() => {
     return () => {
@@ -408,886 +383,928 @@ function App() {
     };
   }, [fileUrl]);
 
-  const showNotice = (message) => setNotice(message);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 3200);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-  const changePage = (id) => {
-    setPage(id);
+  const completedCount = projects.filter(
+    project => project.status === "completed"
+  ).length;
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter(project =>
+      project.name.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [projects, search]);
+
+  function notify(message) {
+    setToast(message);
+  }
+
+  function changePage(nextPage) {
+    setPage(nextPage);
     setMobileMenu(false);
-  };
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-  const handleFile = (selectedFile) => {
+  function updateSetting(key, value) {
+    setSettings(previous => ({ ...previous, [key]: value }));
+  }
+
+  function selectFile(selectedFile) {
     if (!selectedFile) return;
 
     if (!selectedFile.type.startsWith("video/")) {
-      showNotice(t.uploadError);
+      notify("Вибери відеофайл, а не інший тип файлу.");
       return;
     }
 
     if (fileUrl) URL.revokeObjectURL(fileUrl);
 
+    const nextUrl = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
-    setFileUrl(URL.createObjectURL(selectedFile));
-    setVideoLink("");
-    showNotice(selectedFile.name);
-  };
+    setFileUrl(nextUrl);
 
-  const handleDrop = (event) => {
+    if (!projectName) {
+      setProjectName(
+        selectedFile.name.replace(/\.[^/.]+$/, "")
+      );
+    }
+  }
+
+  function clearFile() {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    setFile(null);
+    setFileUrl("");
+    if (fileInput.current) fileInput.current.value = "";
+  }
+
+  function handleDrop(event) {
     event.preventDefault();
     setDragging(false);
-    const dropped = event.dataTransfer.files?.[0];
-    if (dropped) handleFile(dropped);
-  };
+    selectFile(event.dataTransfer.files?.[0]);
+  }
 
-  const validLink = (value) => {
-    try {
-      const url = new URL(value);
-      return ["http:", "https:"].includes(url.protocol);
-    } catch {
-      return false;
-    }
-  };
-
-  const createProject = () => {
-    if (!file && !videoLink.trim()) {
-      showNotice(t.selectSource);
+  function saveProject() {
+    if (!file && !sourceUrl.trim()) {
+      notify(t.noFile);
       return;
     }
 
-    if (videoLink.trim() && !validLink(videoLink.trim())) {
-      showNotice(t.invalidLink);
-      return;
+    if (sourceUrl.trim()) {
+      try {
+        const parsed = new URL(sourceUrl.trim());
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("Invalid protocol");
+        }
+      } catch {
+        notify(t.invalidUrl);
+        return;
+      }
     }
 
     const project = {
-      id: crypto.randomUUID(),
-      name: file?.name || "Video link project",
-      source: file ? "file" : "link",
-      link: file ? "" : videoLink.trim(),
+      id: makeId(),
+      name: projectName.trim() ||
+        file?.name ||
+        "VEXORA project",
+      fileName: file?.name || "",
+      sourceUrl: sourceUrl.trim(),
       size: file ? file.size : 0,
       createdAt: new Date().toISOString(),
-      duration: clipLength,
-      count: clipCount,
-      format,
-      quality,
-      status: "waiting"
+      status: "draft",
+      settings: { ...settings }
     };
 
     setProjects(previous => [project, ...previous]);
+    notify(t.saved);
+    changePage("projects");
+  }
 
-    showNotice(t.projectReady + " " + t.backendNeeded);
-    setPage("projects");
-  };
+  function deleteProject(id) {
+    setProjects(previous => previous.filter(project => project.id !== id));
+    setModal(null);
+    notify(t.deleted);
+  }
 
-  const removeProject = (id) => {
-    if (!window.confirm(t.removeConfirm)) return;
-    setProjects(previous => previous.filter(item => item.id !== id));
-  };
+  function startProcessing() {
+    if (!file && !sourceUrl.trim()) {
+      notify(t.noFile);
+      return;
+    }
+    setModal({
+      title: t.processingUnavailable,
+      message: t.processingInfo
+    });
+  }
 
-  const filteredProjects = projects.filter(project =>
-    project.name.toLowerCase().includes(search.toLowerCase())
-  );
+  function openProject(project) {
+    setProjectName(project.name);
+    setSourceUrl(project.sourceUrl || "");
+    setSettings({ ...defaultSettings, ...project.settings });
+    setPage("create");
+  }
 
-  const formatSize = (bytes) => {
-    if (!bytes) return "Link";
-    return bytes > 1024 * 1024
-      ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-      : `${(bytes / 1024).toFixed(1)} KB`;
-  };
-
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString(
-      language === "uk" ? "uk-UA" : language === "ru" ? "ru-RU" : "en-US"
-    );
-  };
-
-  const adminLogin = () => {
-    showNotice("Захист адмінпанелі ще не налаштований на сервері. Вхід поки вимкнений.");
-    setAdminPassword("");
-  };
-
-  const renderSidebar = () => (
-    <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
-      <div className="brand">
-        <div className="brand-mark">
-          <Sparkles size={23} strokeWidth={2.2} />
-        </div>
-        <div className="brand-name">
-          <span>VEXORA</span>
-          <small>AI STUDIO</small>
-        </div>
-        <button className="mobile-close" onClick={() => setMobileMenu(false)}>
-          <X size={20} />
-        </button>
-      </div>
-
-      <div className="sidebar-label">{t.workspace}</div>
-
-      <nav className="nav-list">
-        {navItems.map(item => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              className={`nav-item ${page === item.id ? "selected" : ""}`}
-              onClick={() => changePage(item.id)}
-            >
-              <Icon size={19} />
-              <span>{t[item.key]}</span>
-              {page === item.id && <span className="nav-indicator" />}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="sidebar-divider" />
-
-      <div className="sidebar-label">{t.intelligence}</div>
-
-      <button className="nav-item" onClick={() => changePage("create")}>
-        <WandSparkles size={19} />
-        <span>AI Clipper</span>
-        <span className="new-label">NEW</span>
-      </button>
-
-      <div className="sidebar-bottom">
-        <div className="sidebar-status">
-          <div className="status-dot" />
-          <div>
-            <strong>VEXORA AI</strong>
-            <small>{t.localMode}</small>
-          </div>
-        </div>
-
-        <button className="nav-item admin-nav" onClick={() => changePage("admin")}>
-          <Shield size={18} />
-          <span>{t.admin}</span>
-          <Lock size={13} />
-        </button>
-
-        <div className="sidebar-footer">
-          <span>VEXORA AI</span>
-          <span>v1.0.0</span>
-        </div>
-      </div>
-    </aside>
-  );
-
-  const renderHeader = () => (
-    <header className="topbar">
-      <div className="topbar-left">
-        <button className="mobile-menu-button" onClick={() => setMobileMenu(true)}>
-          <Menu size={22} />
-        </button>
-        <div className="breadcrumb">
-          <span>VEXORA</span>
-          <ChevronRight size={14} />
-          <strong>{t[page] || t.admin}</strong>
-        </div>
-      </div>
-
-      <div className="topbar-actions">
-        <div className="language-select">
-          <Languages size={17} />
-          <select value={language} onChange={e => setLanguage(e.target.value)}>
-            <option value="uk">UA</option>
-            <option value="en">EN</option>
-            <option value="ru">RU</option>
-          </select>
-          <ChevronDown size={13} />
-        </div>
-
-        <div className="user-avatar">
-          <Sparkles size={18} />
-        </div>
-      </div>
-    </header>
-  );
-
-  const renderDashboard = () => (
-    <>
-      <section className="hero-card">
-        <div className="hero-content">
-          <div className="hero-tag">
-            <Sparkles size={14} />
-            AI VIDEO INTELLIGENCE
-          </div>
-
-          <h1>
-            {t.greeting}
-            <br />
-            <span>{t.greetingAccent}</span>
-          </h1>
-
-          <p>{t.description}</p>
-
-          <button className="primary-button" onClick={() => changePage("create")}>
-            <WandSparkles size={18} />
-            {t.start}
-            <ArrowUpRight size={17} />
-          </button>
-        </div>
-
-        <div className="hero-visual">
-          <div className="visual-orbit orbit-one" />
-          <div className="visual-orbit orbit-two" />
-          <div className="visual-core">
-            <Sparkles size={53} />
-          </div>
-          <div className="visual-float float-one">
-            <Scissors size={17} />
-          </div>
-          <div className="visual-float float-two">
-            <Film size={18} />
-          </div>
-          <div className="visual-float float-three">
-            <Zap size={17} />
-          </div>
-        </div>
-
-        <div className="hero-decoration" />
-      </section>
-
-      <section className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-icon purple"><FolderOpen size={20} /></div>
-          <div>
-            <small>{t.totalProjects}</small>
-            <strong>{projects.length}</strong>
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-icon blue"><Video size={20} /></div>
-          <div>
-            <small>{t.completed}</small>
-            <strong>0</strong>
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-icon green"><HardDrive size={20} /></div>
-          <div>
-            <small>{t.storage}</small>
-            <strong>Local</strong>
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-icon orange"><Activity size={20} /></div>
-          <div>
-            <small>{t.system}</small>
-            <strong className="stat-ready">Ready</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="quick-actions">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">WORKFLOW</span>
-            <h2>{t.create}</h2>
-          </div>
-        </div>
-
-        <div className="quick-grid">
-          <button className="quick-card" onClick={() => changePage("create")}>
-            <div className="quick-icon purple"><Upload size={22} /></div>
-            <strong>{t.uploadTitle}</strong>
-            <span>{t.browse}</span>
-            <ArrowUpRight size={17} className="quick-arrow" />
-          </button>
-
-          <button className="quick-card" onClick={() => changePage("create")}>
-            <div className="quick-icon blue"><Link2 size={22} /></div>
-            <strong>{t.pasteLink}</strong>
-            <span>YouTube та інші платформи</span>
-            <ArrowUpRight size={17} className="quick-arrow" />
-          </button>
-
-          <button className="quick-card" onClick={() => changePage("projects")}>
-            <div className="quick-icon green"><FolderOpen size={22} /></div>
-            <strong>{t.projects}</strong>
-            <span>{projects.length} projects</span>
-            <ArrowUpRight size={17} className="quick-arrow" />
-          </button>
-        </div>
-      </section>
-
-      <section className="recent-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">YOUR WORK</span>
-            <h2>{t.recent}</h2>
-          </div>
-          <button className="text-button" onClick={() => changePage("projects")}>
-            {t.viewAll} <ArrowUpRight size={15} />
-          </button>
-        </div>
-
-        {projects.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-icon"><Film size={28} /></div>
-            <strong>{t.noProjects}</strong>
-            <p>{t.noProjectsDesc}</p>
-          </div>
-        ) : (
-          <div className="project-grid">
-            {projects.slice(0, 3).map(project => renderProjectCard(project))}
-          </div>
-        )}
-      </section>
-    </>
-  );
-
-  const renderProjectCard = (project) => (
-    <article className="project-card" key={project.id}>
-      <div className="project-thumbnail">
-        <FileVideo size={29} />
-        <span className="project-status">{t.comingSoon}</span>
-      </div>
-      <div className="project-info">
-        <strong title={project.name}>{project.name}</strong>
-        <small>{formatDate(project.createdAt)} · {formatSize(project.size)}</small>
-        <div className="project-meta">
-          <span>{project.count} {t.clips}</span>
-          <span>{project.format}</span>
-          <span>{project.quality}</span>
-        </div>
-      </div>
+  function NavButton({ item }) {
+    const Icon = item.icon;
+    return (
       <button
-        className="icon-button danger-button"
-        onClick={() => removeProject(project.id)}
-        aria-label={t.delete}
+        type="button"
+        className={`nav-item ${page === item.id ? "active" : ""}`}
+        onClick={() => changePage(item.id)}
       >
-        <Trash2 size={16} />
+        <Icon size={19} />
+        <span>{t[item.id]}</span>
+        {item.id === "create" && <span className="nav-new">NEW</span>}
       </button>
-    </article>
-  );
+    );
+  }
 
-  const renderCreate = () => (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">AI VIDEO WORKSPACE</span>
-          <h1>{t.create}</h1>
-          <p>{t.description}</p>
-        </div>
-        <div className="heading-badge">
-          <Sparkles size={15} /> AI STUDIO
-        </div>
-      </div>
-
-      <section className="workspace-grid">
-        <div className="main-workspace">
-          <div className="panel">
-            <SectionTitle icon={Upload} title={t.uploadTitle} description={t.uploadDesc} />
-
-            <div
-              className={`upload-zone ${dragging ? "dragging" : ""} ${file ? "has-file" : ""}`}
-              onDragOver={e => { e.preventDefault(); setDragging(true); }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileInput.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={e => e.key === "Enter" && fileInput.current?.click()}
-            >
-              <input
-                ref={fileInput}
-                type="file"
-                accept="video/*"
-                hidden
-                onChange={e => handleFile(e.target.files?.[0])}
-              />
-
-              {file ? (
-                <>
-                  <div className="upload-symbol success"><CheckCircle2 size={30} /></div>
-                  <strong>{file.name}</strong>
-                  <span>{formatSize(file.size)}</span>
-                  <button
-                    className="remove-file"
-                    onClick={e => {
-                      e.stopPropagation();
-                      setFile(null);
-                      setFileUrl("");
-                    }}
-                  >
-                    <X size={14} /> {t.delete}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="upload-symbol"><Upload size={29} /></div>
-                  <strong>{t.uploadTitle}</strong>
-                  <span>{t.uploadDesc}</span>
-                  <span className="file-types">{t.supported}</span>
-                  <button className="secondary-button">
-                    <FolderOpen size={16} /> {t.browse}
-                  </button>
-                </>
-              )}
+  function Sidebar() {
+    return (
+      <>
+        {mobileMenu && (
+          <button
+            className="mobile-backdrop"
+            aria-label="Close menu"
+            onClick={() => setMobileMenu(false)}
+          />
+        )}
+        <aside className={`sidebar ${mobileMenu ? "open" : ""}`}>
+          <div className="sidebar-header">
+            <div className="logo">
+              <Sparkles size={22} />
             </div>
+            <div>
+              <div className="brand-name">VEXORA<span> AI</span></div>
+              <div className="brand-subtitle">VIDEO INTELLIGENCE</div>
+            </div>
+            <button
+              className="sidebar-close"
+              onClick={() => setMobileMenu(false)}
+              aria-label="Close navigation"
+            >
+              <X size={19} />
+            </button>
+          </div>
 
-            <div className="or-divider"><span>{t.or}</span></div>
+          <div className="sidebar-section">WORKSPACE</div>
+          <nav>
+            {navigation.slice(0, 4).map(item => (
+              <NavButton key={item.id} item={item} />
+            ))}
+          </nav>
 
-            <label className="field-label">{t.pasteLink}</label>
-            <div className="link-input-wrap">
-              <Link2 size={18} />
-              <input
-                value={videoLink}
-                onChange={e => {
-                  setVideoLink(e.target.value);
-                  if (e.target.value) {
-                    setFile(null);
-                    setFileUrl("");
+          <div className="sidebar-section">PREFERENCES</div>
+          <nav>
+            {navigation.slice(4).map(item => (
+              <NavButton key={item.id} item={item} />
+            ))}
+          </nav>
+
+          <div className="sidebar-bottom">
+            <div className="sidebar-plan">
+              <div className="plan-icon"><Zap size={17} /></div>
+              <div>
+                <strong>VEXORA STUDIO</strong>
+                <span>Free workspace</span>
+              </div>
+            </div>
+            <div className="sidebar-user">
+              <div className="user-avatar">V</div>
+              <div className="user-details">
+                <strong>Local workspace</strong>
+                <span>Personal account</span>
+              </div>
+              <MoreHorizontal size={18} />
+            </div>
+          </div>
+        </aside>
+      </>
+    );
+  }
+
+  function Topbar() {
+    return (
+      <header className="topbar">
+        <div className="topbar-left">
+          <button
+            className="icon-button mobile-menu-button"
+            onClick={() => setMobileMenu(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="breadcrumb">
+            <span>VEXORA</span>
+            <ChevronRight size={15} />
+            <strong>{t[page]}</strong>
+          </div>
+        </div>
+        <div className="topbar-right">
+          <div className="system-indicator">
+            <span className="online-dot" />
+            <span>{t.ready}</span>
+          </div>
+          <div className="language-control">
+            <Languages size={17} />
+            <select
+              value={language}
+              onChange={event => setLanguage(event.target.value)}
+              aria-label={t.language}
+            >
+              <option value="UA">UA</option>
+              <option value="EN">EN</option>
+              <option value="RU">RU</option>
+            </select>
+            <ChevronDown size={14} />
+          </div>
+          <button
+            className="icon-button notification-button"
+            onClick={() => notify("Нових сповіщень немає")}
+            aria-label="Notifications"
+          >
+            <Bell size={18} />
+          </button>
+        </div>
+      </header>
+    );
+  }
+
+  function Dashboard() {
+    return (
+      <>
+        <section className="hero">
+          <div className="hero-content">
+            <div className="hero-badge">
+              <Sparkles size={13} /> {t.welcome}
+            </div>
+            <h1>{t.headline}</h1>
+            <p>{t.description}</p>
+            <div className="hero-actions">
+              <button
+                className="btn primary-button"
+                onClick={() => changePage("create")}
+              >
+                <WandSparkles size={18} />
+                {t.start}
+                <ArrowRight size={17} />
+              </button>
+              <span className="hero-note">
+                <ShieldCheck size={14} /> Local-first workspace
+              </span>
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="hero-orbit orbit-one" />
+            <div className="hero-orbit orbit-two" />
+            <div className="hero-core">
+              <Clapperboard size={54} strokeWidth={1.2} />
+              <Sparkles className="hero-sparkle" size={22} />
+            </div>
+            <div className="hero-floating floating-one"><Scissors size={19} /></div>
+            <div className="hero-floating floating-two"><Film size={20} /></div>
+            <div className="hero-floating floating-three"><Zap size={19} /></div>
+          </div>
+        </section>
+
+        <section className="stats-grid">
+          <div className="stat-card">
+            <IconBox icon={FolderOpen} />
+            <span className="stat-label">{t.total}</span>
+            <strong className="stat-value">{projects.length}</strong>
+            <span className="stat-caption">Saved in this browser</span>
+          </div>
+          <div className="stat-card">
+            <IconBox icon={Video} color="cyan" />
+            <span className="stat-label">{t.completed}</span>
+            <strong className="stat-value">{completedCount}</strong>
+            <span className="stat-caption">Finished projects</span>
+          </div>
+          <div className="stat-card">
+            <IconBox icon={HardDrive} color="green" />
+            <span className="stat-label">{t.storage}</span>
+            <strong className="stat-value">Local</strong>
+            <span className="stat-caption">Browser storage</span>
+          </div>
+          <div className="stat-card">
+            <IconBox icon={Activity} color="yellow" />
+            <span className="stat-label">{t.system}</span>
+            <strong className="stat-value">{t.ready}</strong>
+            <span className="stat-caption">Web interface online</span>
+          </div>
+        </section>
+
+        <section className="dashboard-section">
+          <div className="section-heading">
+            <div>
+              <h2>{t.recent}</h2>
+              <p>Continue working on your video projects</p>
+            </div>
+            <button className="btn btn-secondary" onClick={() => changePage("projects")}>
+              {t.seeAll} <ArrowRight size={15} />
+            </button>
+          </div>
+          {projects.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <div className="projects-grid">
+              {projects.slice(0, 3).map(project => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="status-panel">
+          <div className="status-panel-icon"><Activity size={21} /></div>
+          <div className="status-panel-content">
+            <strong>VEXORA SYSTEM STATUS</strong>
+            <p>Frontend is online. Video processing service is not connected yet.</p>
+          </div>
+          <span className="badge warning">AI pending</span>
+        </section>
+      </>
+    );
+  }
+
+  function EmptyState() {
+    return (
+      <div className="empty-state">
+        <div className="empty-icon"><FolderOpen size={30} /></div>
+        <h3>{t.noProjects}</h3>
+        <p>{t.noProjectsDesc}</p>
+        <button className="btn btn-secondary" onClick={() => changePage("create")}>
+          <Plus size={16} /> {t.newProject}
+        </button>
+      </div>
+    );
+  }
+
+  function ProjectCard({ project }) {
+    return (
+      <article className="project-card">
+        <div className="project-thumbnail">
+          <div className="thumbnail-art">
+            <Film size={35} />
+            <span>VEXORA</span>
+          </div>
+          <span className="project-status">{project.status === "completed" ? "COMPLETED" : "DRAFT"}</span>
+        </div>
+        <div className="project-info">
+          <h3>{project.name}</h3>
+          <div className="project-meta">
+            <span><Clock3 size={13} /> {formatDate(project.createdAt)}</span>
+            <span>{project.settings?.aspect || "9:16"}</span>
+          </div>
+          <div className="project-actions">
+            <button className="btn btn-secondary" onClick={() => openProject(project)}>
+              Open <ArrowRight size={14} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label="Delete project"
+              onClick={() => setModal({
+                title: t.deleteConfirm,
+                message: project.name,
+                confirm: () => deleteProject(project.id)
+              })}
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  function CreatePage() {
+    return (
+      <>
+        <SectionTitle
+          eyebrow="VIDEO WORKSPACE"
+          title={t.create}
+          description="Prepare your source and configure your future clips."
+        />
+
+        <div className="editor-layout">
+          <div className="editor-main">
+            <section className="card editor-card">
+              <div className="card-heading">
+                <div>
+                  <span className="step-number">01</span>
+                  <h2>{t.source}</h2>
+                </div>
+                <span className="badge">SOURCE</span>
+              </div>
+
+              <div
+                className={`upload-zone ${dragging ? "drag-active" : ""}`}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={event => {
+                  event.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+                role="button"
+                tabIndex={0}
+                onKeyDown={event => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    fileInput.current?.click();
                   }
                 }}
-                placeholder={t.linkPlaceholder}
-              />
-              <button
-                onClick={() => {
-                  if (!videoLink.trim()) return showNotice(t.selectSource);
-                  if (!validLink(videoLink.trim())) return showNotice(t.invalidLink);
-                  showNotice("Посилання додано. Потрібне підключення сервісу завантаження.");
-                }}
               >
-                <Check size={17} />
-              </button>
-            </div>
-
-            <p className="field-hint">
-              <AlertCircle size={13} />
-              Не всі платформи дозволяють автоматичне завантаження відео.
-            </p>
-          </div>
-
-          <div className="panel">
-            <SectionTitle icon={SlidersHorizontal} title={t.analyze} description={t.custom} />
-
-            <div className="setting-block">
-              <div className="setting-heading">
-                <label>{t.clipLength}</label>
-                <strong>{clipLength} {t.seconds}</strong>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="video/*"
+                  hidden
+                  onChange={event => selectFile(event.target.files?.[0])}
+                />
+                <div className="upload-icon"><Upload size={28} /></div>
+                <strong>{t.drag}</strong>
+                <p>{t.formats}</p>
+                <span className="upload-button"><Plus size={15} /> {t.upload}</span>
               </div>
-              <input
-                className="range-input"
-                type="range"
-                min="15"
-                max="180"
-                step="5"
-                value={clipLength}
-                onChange={e => setClipLength(Number(e.target.value))}
-              />
-              <div className="range-labels"><span>15 sec</span><span>180 sec</span></div>
-              <div className="preset-row">
-                {[15, 30, 60, 90, 120].map(value => (
-                  <button
-                    key={value}
-                    className={clipLength === value ? "preset active" : "preset"}
-                    onClick={() => setClipLength(value)}
-                  >
-                    {value}s
+
+              {file && (
+                <div className="selected-file">
+                  <div className="selected-file-icon"><FileVideo size={22} /></div>
+                  <div className="selected-file-info">
+                    <strong>{file.name}</strong>
+                    <span>{(file.size / (1024 * 1024)).toFixed(1)} MB</span>
+                  </div>
+                  <button className="icon-button" onClick={clearFile} aria-label={t.remove}>
+                    <X size={17} />
                   </button>
-                ))}
-              </div>
-            </div>
+                </div>
+              )}
 
-            <div className="setting-block">
-              <div className="setting-heading">
-                <label>{t.clipCount}</label>
-                <strong>{clipCount} {t.clips}</strong>
-              </div>
-              <input
-                className="range-input"
-                type="range"
-                min="1"
-                max="30"
-                value={clipCount}
-                onChange={e => setClipCount(Number(e.target.value))}
-              />
-              <div className="range-labels"><span>1</span><span>30</span></div>
-            </div>
+              <div className="or-divider"><span>{t.or}</span></div>
 
-            <div className="setting-block">
-              <label className="field-label">{t.format}</label>
-              <div className="option-grid three">
-                {[
-                  { value: "9:16", label: "Vertical", sub: "TikTok / Reels", icon: Smartphone },
-                  { value: "16:9", label: "Landscape", sub: "YouTube", icon: Monitor },
-                  { value: "1:1", label: "Square", sub: "Instagram", icon: Crop }
-                ].map(option => {
-                  const Icon = option.icon;
-                  return (
+              <label className="field-label" htmlFor="video-url">{t.url}</label>
+              <div className="url-input">
+                <Link2 size={18} />
+                <input
+                  id="video-url"
+                  type="url"
+                  value={sourceUrl}
+                  onChange={event => setSourceUrl(event.target.value)}
+                  placeholder={t.urlPlaceholder}
+                />
+                {sourceUrl && (
+                  <button className="icon-button" onClick={() => setSourceUrl("")}>
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+              <p className="field-description">
+                External link input is saved with the project. Downloading and importing external videos is not connected yet.
+              </p>
+            </section>
+
+            {fileUrl && (
+              <section className="card preview-card">
+                <div className="card-heading">
+                  <div>
+                    <span className="step-number">02</span>
+                    <h2>{t.preview}</h2>
+                  </div>
+                  <span className="badge success">LOCAL PREVIEW</span>
+                </div>
+                <div className="video-preview">
+                  <video src={fileUrl} controls playsInline />
+                </div>
+                <div className="preview-file-name">
+                  <FileVideo size={15} /> {file?.name}
+                </div>
+              </section>
+            )}
+
+            <section className="card">
+              <div className="card-heading">
+                <div>
+                  <span className="step-number">03</span>
+                  <h2>{t.settingsTitle}</h2>
+                </div>
+                <SlidersHorizontal size={19} />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="project-name">{t.projectName}</label>
+                <input
+                  id="project-name"
+                  value={projectName}
+                  onChange={event => setProjectName(event.target.value)}
+                  placeholder="My VEXORA project"
+                />
+              </div>
+
+              <div className="settings-grid">
+                <div className="form-group">
+                  <label htmlFor="duration">{t.duration}</label>
+                  <div className="range-value">{settings.duration} sec</div>
+                  <input
+                    id="duration"
+                    type="range"
+                    min="15"
+                    max="180"
+                    step="5"
+                    value={settings.duration}
+                    onChange={event => updateSetting("duration", Number(event.target.value))}
+                  />
+                  <div className="range-labels"><span>15 sec</span><span>180 sec</span></div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="count">{t.count}</label>
+                  <div className="range-value">{settings.count} clips</div>
+                  <input
+                    id="count"
+                    type="range"
+                    min="1"
+                    max="30"
+                    value={settings.count}
+                    onChange={event => updateSetting("count", Number(event.target.value))}
+                  />
+                  <div className="range-labels"><span>1</span><span>30</span></div>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>{t.aspect}</label>
+                <div className="format-grid">
+                  {[
+                    { value: "9:16", label: "9:16", sub: t.portrait },
+                    { value: "16:9", label: "16:9", sub: t.landscape },
+                    { value: "1:1", label: "1:1", sub: t.square }
+                  ].map(option => (
                     <button
                       key={option.value}
-                      className={`format-option ${format === option.value ? "active" : ""}`}
-                      onClick={() => setFormat(option.value)}
+                      className={`format-option ${settings.aspect === option.value ? "active" : ""}`}
+                      onClick={() => updateSetting("aspect", option.value)}
                     >
-                      <Icon size={22} />
-                      <strong>{option.value}</strong>
+                      <span className={`ratio-preview ratio-${option.value.replace(":", "-")}`} />
+                      <strong>{option.label}</strong>
                       <small>{option.sub}</small>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="setting-block">
-              <label className="field-label">{t.quality}</label>
-              <div className="quality-options">
-                {["360p", "720p", "1080p"].map(value => (
-                  <button
-                    key={value}
-                    className={`quality-option ${quality === value ? "active" : ""}`}
-                    onClick={() => setQuality(value)}
-                  >
-                    {quality === value && <Check size={14} />}
-                    {value}
-                  </button>
-                ))}
-              </div>
-              <p className="field-hint">{t.qualityDesc}</p>
-            </div>
-          </div>
-
-          <div className="panel">
-            <SectionTitle icon={Subtitles} title={t.subtitles} description={t.subtitlesDesc} />
-            <div className="setting-row">
-              <div>
-                <strong>{t.subtitles}</strong>
-                <small>{t.subtitlesDesc}</small>
-              </div>
-              <Toggle checked={subtitles} onChange={setSubtitles} />
-            </div>
-
-            {subtitles && (
-              <div className="setting-block">
-                <label className="field-label">{t.subtitleStyle}</label>
-                <div className="subtitle-styles">
-                  {[
-                    { id: "simple", name: "Classic", sample: "This is a subtitle" },
-                    { id: "highlight", name: "Highlight", sample: "This is a subtitle" },
-                    { id: "bold", name: "Bold", sample: "THIS IS A SUBTITLE" },
-                    { id: "minimal", name: "Minimal", sample: "This is a subtitle" }
-                  ].map(style => (
-                    <button
-                      key={style.id}
-                      className={`subtitle-option ${subtitleStyle === style.id ? "active" : ""}`}
-                      onClick={() => setSubtitleStyle(style.id)}
-                    >
-                      <div className={`subtitle-sample sample-${style.id}`}>{style.sample}</div>
-                      <span>{style.name}</span>
-                      {subtitleStyle === style.id && <CheckCircle2 size={14} />}
                     </button>
                   ))}
                 </div>
               </div>
-            )}
+
+              <div className="form-group">
+                <label htmlFor="quality">{t.quality}</label>
+                <select
+                  id="quality"
+                  value={settings.quality}
+                  onChange={event => updateSetting("quality", event.target.value)}
+                >
+                  <option value="360p">360p</option>
+                  <option value="720p">720p</option>
+                  <option value="1080p">1080p</option>
+                </select>
+              </div>
+            </section>
           </div>
 
-          <div className="panel">
-            <SectionTitle icon={Music2} title={t.audio} description={t.musicDesc} />
-            <div className="setting-row">
-              <div>
-                <strong>{t.music}</strong>
-                <small>{t.musicDesc}</small>
-              </div>
-              <Toggle checked={music} onChange={setMusic} />
-            </div>
-            {music && (
-              <div className="music-note">
-                <Volume2 size={17} />
-                Гучність музики буде зменшуватися під час мовлення.
-              </div>
-            )}
-          </div>
-
-          <div className="panel">
-            <SectionTitle icon={WandSparkles} title={t.effects} />
-
-            {[
-              [t.zoom, zoom, setZoom, Crop],
-              [t.transitions, transitions, setTransitions, Sparkles],
-              [t.faceTracking, faceTracking, setFaceTracking, Eye],
-              ["Розумний вибір найкращих моментів", aiAnalysis, setAiAnalysis, Zap]
-            ].map(([label, value, setter, Icon]) => (
-              <div className="setting-row" key={label}>
-                <div className="setting-row-label">
-                  <Icon size={17} />
-                  <strong>{label}</strong>
+          <aside className="editor-sidebar">
+            <section className="card settings-card">
+              <div className="card-heading">
+                <div>
+                  <h3>AI & SMART TOOLS</h3>
+                  <p>Desired processing options</p>
                 </div>
-                <Toggle checked={value} onChange={setter} />
+                <Sparkles size={19} />
               </div>
-            ))}
-          </div>
 
-          <div className="create-footer">
-            <button className="primary-button large" onClick={createProject}>
-              <Sparkles size={19} />
-              {t.createButton}
-              <ArrowUpRight size={18} />
-            </button>
-            <p><Lock size={12} /> {t.noAccount}</p>
-          </div>
-        </div>
+              <div className="settings-row">
+                <div className="setting-copy">
+                  <strong>{t.smart}</strong>
+                  <span>Find interesting moments</span>
+                </div>
+                <Toggle checked={settings.smartMoments} onChange={value => updateSetting("smartMoments", value)} />
+              </div>
 
-        <aside className="workspace-aside">
-          <div className="panel preview-panel">
-            <SectionTitle icon={Play} title={t.preview} />
+              <div className="settings-row">
+                <div className="setting-copy">
+                  <strong>{t.subtitles}</strong>
+                  <span>Automatic captions</span>
+                </div>
+                <Toggle checked={settings.subtitles} onChange={value => updateSetting("subtitles", value)} />
+              </div>
 
-            <div className="video-preview">
-              {fileUrl ? (
-                <video src={fileUrl} controls playsInline />
-              ) : (
-                <div className="preview-placeholder">
-                  <div className="preview-play"><Play size={25} fill="currentColor" /></div>
-                  <span>VIDEO PREVIEW</span>
-                  <small>{t.noFile}</small>
+              {settings.subtitles && (
+                <div className="form-group compact-field">
+                  <label htmlFor="subtitle-style">{t.subtitleStyle}</label>
+                  <select
+                    id="subtitle-style"
+                    value={settings.subtitleStyle}
+                    onChange={event => updateSetting("subtitleStyle", event.target.value)}
+                  >
+                    <option value="Modern">{t.subtitleModern}</option>
+                    <option value="Minimal">{t.subtitleMinimal}</option>
+                    <option value="Bold">{t.subtitleBold}</option>
+                  </select>
                 </div>
               )}
-            </div>
 
-            <div className="preview-details">
-              <div><span>{t.format}</span><strong>{format}</strong></div>
-              <div><span>{t.quality}</span><strong>{quality}</strong></div>
-              <div><span>{t.clipLength}</span><strong>{clipLength}s</strong></div>
-              <div><span>{t.clipCount}</span><strong>{clipCount}</strong></div>
-            </div>
-          </div>
+              <div className="settings-row">
+                <div className="setting-copy">
+                  <strong>{t.face}</strong>
+                  <span>Smart subject framing</span>
+                </div>
+                <Toggle checked={settings.faceTracking} onChange={value => updateSetting("faceTracking", value)} />
+              </div>
 
-          <div className="panel ai-info-panel">
-            <div className="ai-info-icon"><Sparkles size={23} /></div>
-            <h3>{t.findMoments}</h3>
-            <p>{t.processingDesc}</p>
-            <div className="ai-feature-list">
-              <div><CheckCircle2 size={15} /> Аналіз змісту</div>
-              <div><CheckCircle2 size={15} /> Аналіз емоцій</div>
-              <div><CheckCircle2 size={15} /> Завершені речення</div>
-              <div><CheckCircle2 size={15} /> Цікаві моменти</div>
-            </div>
-            <span className="coming-label">{t.notConnected}</span>
-          </div>
+              <div className="settings-row">
+                <div className="setting-copy">
+                  <strong>{t.music}</strong>
+                  <span>Quiet background music</span>
+                </div>
+                <Toggle checked={settings.music} onChange={value => updateSetting("music", value)} />
+              </div>
 
-          <div className="panel format-info">
-            <div className="format-info-icon"><Zap size={19} /></div>
-            <div>
-              <strong>Smart clipping</strong>
-              <p>AI-обробка буде підключена окремим сервером.</p>
-            </div>
-          </div>
-        </aside>
-      </section>
-    </>
-  );
+              <div className="settings-row">
+                <div className="setting-copy">
+                  <strong>{t.transitions}</strong>
+                  <span>Subtle visual transitions</span>
+                </div>
+                <Toggle checked={settings.transitions} onChange={value => updateSetting("transitions", value)} />
+              </div>
+            </section>
 
-  const renderProjects = () => (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">YOUR WORKSPACE</span>
-          <h1>{t.projectsTitle}</h1>
-          <p>{t.noProjectsDesc}</p>
+            <section className="card processing-card">
+              <div className="processing-icon"><Sparkles size={22} /></div>
+              <h3>AI PROCESSING</h3>
+              <span className="badge warning">NOT CONNECTED</span>
+              <p>{t.processingInfo}</p>
+              <button className="btn primary-button block-button" onClick={startProcessing}>
+                <WandSparkles size={17} /> {t.process}
+              </button>
+              <button className="btn btn-secondary block-button" onClick={saveProject}>
+                <FolderOpen size={16} /> {t.save}
+              </button>
+            </section>
+          </aside>
         </div>
-        <button className="primary-button" onClick={() => changePage("create")}>
-          <Plus size={18} /> {t.create}
-        </button>
-      </div>
+      </>
+    );
+  }
 
-      <div className="panel">
-        <div className="project-toolbar">
-          <div className="search-field">
+  function ProjectsPage() {
+    return (
+      <>
+        <SectionTitle
+          eyebrow="YOUR LIBRARY"
+          title={t.projects}
+          description="Your saved video projects on this device."
+          action={
+            <button className="btn primary-button" onClick={() => changePage("create")}>
+              <Plus size={17} /> {t.newProject}
+            </button>
+          }
+        />
+        <div className="library-toolbar">
+          <div className="search-box">
             <Search size={17} />
             <input
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={event => setSearch(event.target.value)}
               placeholder={t.search}
             />
           </div>
-          <span className="project-count">{filteredProjects.length} projects</span>
+          <span className="library-count">{filteredProjects.length} projects</span>
         </div>
-
         {filteredProjects.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-icon"><FolderOpen size={28} /></div>
-            <strong>{t.noProjects}</strong>
-            <p>{t.noProjectsDesc}</p>
-            <button className="secondary-button" onClick={() => changePage("create")}>
-              <Plus size={16} /> {t.create}
-            </button>
-          </div>
+          <EmptyState />
         ) : (
-          <div className="project-list">
-            {filteredProjects.map(project => renderProjectCard(project))}
+          <div className="projects-grid">
+            {filteredProjects.map(project => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
           </div>
         )}
-      </div>
-    </>
-  );
+      </>
+    );
+  }
 
-  const renderHistory = () => (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">ACTIVITY</span>
-          <h1>{t.history}</h1>
-          <p>Історія створених проєктів.</p>
-        </div>
-      </div>
-      <div className="panel">
+  function HistoryPage() {
+    return (
+      <>
+        <SectionTitle
+          eyebrow="ACTIVITY"
+          title={t.history}
+          description="A timeline of your saved projects and workspace activity."
+        />
         {projects.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-icon"><History size={28} /></div>
-            <strong>{t.emptyHistory}</strong>
-            <p>{t.noProjectsDesc}</p>
-          </div>
+          <EmptyState />
         ) : (
-          <div className="project-list">
-            {projects.map(project => renderProjectCard(project))}
+          <div className="history-list">
+            {projects.map(project => (
+              <div className="history-item" key={project.id}>
+                <div className="history-icon"><FileVideo size={19} /></div>
+                <div className="history-main">
+                  <strong>{project.name}</strong>
+                  <span>{formatDate(project.createdAt)} · {project.status}</span>
+                </div>
+                <button className="btn btn-secondary" onClick={() => openProject(project)}>
+                  Open <ArrowRight size={14} />
+                </button>
+              </div>
+            ))}
           </div>
         )}
-      </div>
-    </>
-  );
+      </>
+    );
+  }
 
-  const renderSettings = () => (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">PREFERENCES</span>
-          <h1>{t.settingsTitle}</h1>
-          <p>Керуй налаштуваннями свого робочого простору.</p>
+  function SettingsPage() {
+    return (
+      <>
+        <SectionTitle
+          eyebrow="PREFERENCES"
+          title={t.settings}
+          description="Manage your VEXORA workspace preferences."
+        />
+        <div className="settings-page-grid">
+          <section className="card">
+            <div className="card-heading">
+              <div><h2>{t.appearance}</h2><p>Personalize your workspace</p></div>
+              <Monitor size={20} />
+            </div>
+            <div className="settings-row">
+              <div className="setting-copy">
+                <strong>{t.dark}</strong>
+                <span>Midnight Liquid Glass interface</span>
+              </div>
+              <span className="badge success">ACTIVE</span>
+            </div>
+            <div className="settings-row">
+              <div className="setting-copy">
+                <strong>{t.language}</strong>
+                <span>Choose interface language</span>
+              </div>
+              <select
+                className="small-select"
+                value={language}
+                onChange={event => setLanguage(event.target.value)}
+              >
+                <option value="UA">Українська</option>
+                <option value="EN">English</option>
+                <option value="RU">Русский</option>
+              </select>
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-heading">
+              <div><h2>{t.privacy}</h2><p>How your current workspace stores data</p></div>
+              <Lock size={20} />
+            </div>
+            <div className="settings-row">
+              <div className="setting-copy">
+                <strong>{t.local}</strong>
+                <span>Project metadata is stored in this browser</span>
+              </div>
+              <span className="badge success">LOCAL</span>
+            </div>
+            <p className="field-description">
+              Local browser storage is not cloud backup. Clearing browser data may remove saved projects.
+            </p>
+          </section>
+
+          <section className="card">
+            <div className="card-heading">
+              <div><h2>{t.about}</h2><p>Product information</p></div>
+              <Sparkles size={20} />
+            </div>
+            <div className="settings-row">
+              <span>{t.version}</span>
+              <strong>2.0.0</strong>
+            </div>
+            <div className="settings-row">
+              <span>{t.backend}</span>
+              <span className="badge success">{t.connected}</span>
+            </div>
+            <div className="settings-row">
+              <span>Video AI engine</span>
+              <span className="badge warning">{t.notConnected}</span>
+            </div>
+          </section>
+
+          <section className="card danger-zone">
+            <div className="card-heading">
+              <div><h2>Workspace data</h2><p>Manage locally saved projects</p></div>
+              <AlertCircle size={20} />
+            </div>
+            <button
+              className="btn btn-danger"
+              onClick={() => setModal({
+                title: "Clear all local projects?",
+                message: "This action cannot be undone.",
+                confirm: () => {
+                  setProjects([]);
+                  setModal(null);
+                  notify("Local projects cleared");
+                }
+              })}
+            >
+              <Trash2 size={16} /> Clear all projects
+            </button>
+          </section>
         </div>
-      </div>
+      </>
+    );
+  }
 
-      <div className="settings-page-grid">
-        <div className="panel">
-          <SectionTitle icon={Languages} title={t.general} />
-          <div className="setting-row">
-            <div><strong>{t.language}</strong><small>Мова всього інтерфейсу.</small></div>
-            <select className="settings-select" value={language} onChange={e => setLanguage(e.target.value)}>
-              <option value="uk">Українська</option>
-              <option value="en">English</option>
-              <option value="ru">Русский</option>
-            </select>
+  function AdminPage() {
+    return (
+      <>
+        <SectionTitle
+          eyebrow="CONTROL CENTER"
+          title={t.admin}
+          description="Administration and system management."
+        />
+        <section className="card admin-notice">
+          <div className="admin-lock"><ShieldCheck size={34} /></div>
+          <h2>Admin access is not configured</h2>
+          <p>{t.adminInfo}</p>
+          <div className="admin-checks">
+            <div><CheckCircle2 size={17} /> Worker deployed</div>
+            <div><CheckCircle2 size={17} /> API foundation available</div>
+            <div><AlertCircle size={17} /> Server-side authentication pending</div>
+            <div><AlertCircle size={17} /> Admin permissions pending</div>
           </div>
-          <div className="setting-row">
-            <div><strong>Тема</strong><small>Основний вигляд застосунку.</small></div>
-            <span className="theme-badge">Dark / Liquid Glass</span>
-          </div>
-          <div className="setting-row">
-            <div><strong>{t.noAccount}</strong><small>Твої налаштування зберігаються локально.</small></div>
-            <CheckCircle2 size={19} className="success-icon" />
-          </div>
-        </div>
+          <span className="badge warning">SETUP REQUIRED</span>
+        </section>
+      </>
+    );
+  }
 
-        <div className="panel">
-          <SectionTitle icon={Shield} title={t.privacy} />
-          <div className="setting-row">
-            <div><strong>Локальна історія</strong><small>Дані проєктів зберігаються у браузері.</small></div>
-            <CheckCircle2 size={19} className="success-icon" />
-          </div>
-          <div className="setting-row">
-            <div><strong>Серверне зберігання</strong><small>Поки не підключено.</small></div>
-            <span className="coming-label">{t.comingSoon}</span>
-          </div>
-          <div className="setting-row">
-            <div><strong>Автоматичне видалення</strong><small>Буде доступно після підключення сховища.</small></div>
-            <Lock size={17} />
-          </div>
-        </div>
-
-        <div className="panel">
-          <SectionTitle icon={InfoIcon} title={t.about} />
-          <div className="setting-row">
-            <strong>{t.version}</strong>
-            <span>1.0.0</span>
-          </div>
-          <div className="setting-row">
-            <strong>Platform</strong>
-            <span>VEXORA AI</span>
-          </div>
-          <div className="setting-row">
-            <strong>Registration</strong>
-            <span>Not required</span>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-
-  const InfoIcon = CircleHelp;
-
-  const renderAdmin = () => (
-    <>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">RESTRICTED AREA</span>
-          <h1>{t.adminTitle}</h1>
-          <p>{t.protectedDesc}</p>
-        </div>
-        <div className="heading-badge"><Lock size={14} /> PRIVATE</div>
-      </div>
-
-      <div className="panel admin-login-panel">
-        <div className="admin-lock-icon"><Shield size={34} /></div>
-        <h2>{t.adminLogin}</h2>
-        <p>{t.protectedDesc}</p>
-        <div className="admin-input">
-          <input
-            type={showPassword ? "text" : "password"}
-            value={adminPassword}
-            onChange={e => setAdminPassword(e.target.value)}
-            placeholder={t.password}
-          />
-          <button onClick={() => setShowPassword(!showPassword)}>
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+  function Modal() {
+    if (!modal) return null;
+    return (
+      <div className="modal-overlay" onMouseDown={event => {
+        if (event.target === event.currentTarget) setModal(null);
+      }}>
+        <div className="modal">
+          <button className="modal-close icon-button" onClick={() => setModal(null)}>
+            <X size={18} />
           </button>
-        </div>
-        <button className="primary-button" onClick={adminLogin}>
-          <Lock size={16} /> {t.login}
-        </button>
-        <div className="admin-warning">
-          <AlertCircle size={16} />
-          Справжня перевірка пароля має виконуватися на сервері. Ця форма поки не відкриває адмінпанель.
+          <div className="modal-symbol"><Sparkles size={24} /></div>
+          <h2>{modal.title}</h2>
+          <p>{modal.message}</p>
+          <div className="modal-actions">
+            <button className="btn btn-secondary" onClick={() => setModal(null)}>
+              {t.close}
+            </button>
+            {modal.confirm && (
+              <button className="btn btn-danger" onClick={modal.confirm}>
+                Confirm
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </>
-  );
+    );
+  }
 
   return (
     <div className="app-shell">
-      {mobileMenu && <div className="mobile-overlay" onClick={() => setMobileMenu(false)} />}
-      {renderSidebar()}
-
-      <main className="main-content">
-        {renderHeader()}
-
-        <div className="page-content">
-          {page === "dashboard" && renderDashboard()}
-          {page === "create" && renderCreate()}
-          {page === "projects" && renderProjects()}
-          {page === "history" && renderHistory()}
-          {page === "settings" && renderSettings()}
-          {page === "admin" && renderAdmin()}
-
+      <Sidebar />
+      <main className="main">
+        <Topbar />
+        <div className="main-content">
+          {page === "home" && <Dashboard />}
+          {page === "create" && <CreatePage />}
+          {page === "projects" && <ProjectsPage />}
+          {page === "history" && <HistoryPage />}
+          {page === "settings" && <SettingsPage />}
+          {page === "admin" && <AdminPage />}
           <footer className="app-footer">
-            <div>
-              <span className="footer-logo">VEXORA AI</span>
-              <span>Intelligent video creation platform</span>
+            <div className="footer-brand">
+              <Sparkles size={15} /> VEXORA AI
             </div>
-            <span>© 2026 VEXORA AI</span>
+            <span>{t.footer}</span>
+            <span>v2.0.0</span>
           </footer>
         </div>
       </main>
 
-      {notice && (
-        <div className="toast-message">
-          <AlertCircle size={18} />
-          <span>{notice}</span>
-          <button onClick={() => setNotice("")}><X size={16} /></button>
+      {toast && (
+        <div className="toast-container">
+          <div className="toast">
+            <CheckCircle2 size={18} />
+            <span>{toast}</span>
+            <button onClick={() => setToast("")}><X size={15} /></button>
+          </div>
         </div>
       )}
+
+      <Modal />
     </div>
   );
 }
