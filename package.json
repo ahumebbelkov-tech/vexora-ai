@@ -1,23 +1,29 @@
 
 {
   "name": "vexora-ai",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "description": "VEXORA AI - Intelligent video clipping workspace",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "deploy": "npm run build && wrangler deploy"
+    "preview": "vite preview --host 0.0.0.0",
+    "deploy": "npm run build && wrangler deploy",
+    "check": "tsc --noEmit"
   },
   "dependencies": {
+    "lucide-react": "^0.468.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.4.1",
-    "vite": "^6.3.5",
     "typescript": "^5.8.3",
+    "vite": "^6.3.5",
     "wrangler": "^4.20.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }
