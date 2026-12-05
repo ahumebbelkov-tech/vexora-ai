@@ -10,7 +10,12 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   },
+  "observability": {
+    "enabled": true
+  },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "APP_NAME": "VEXORA AI",
+    "APP_VERSION": "2.0.0"
   }
 }
